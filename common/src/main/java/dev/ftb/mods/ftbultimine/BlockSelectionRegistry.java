@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbultimine;
 
 import dev.ftb.mods.ftbultimine.api.blockselection.BlockSelectionHandler;
-import dev.ftb.mods.ftbultimine.api.blockselection.RegisterBlockSelectionHandlerEvent;
 
 import java.util.Collection;
 import java.util.Collections;
