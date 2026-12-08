@@ -1,7 +1,7 @@
 plugins {
 	id "architectury-plugin" version "3.5-SNAPSHOT"
 	id "dev.architectury.loom" version "1.17-SNAPSHOT" apply false
-	id "me.modmuss50.mod-publish-plugin" version "2.1.1"
+	id "me.modmuss50.mod-publish-plugin" version "2.2.0"
 }
 
 apply from: 'https://raw.githubusercontent.com/FTBTeam/mods-meta/main/gradle/changelog.gradle'
@@ -132,6 +132,8 @@ publishMods {
 		requires("architectury-api")
 		requires('ftb-library-fabric')
 		optional('ftb-ranks-fabric')
+		client = true
+		server = true
 	}
 
 	curseforge("curseforgeNeoForge") {
@@ -140,6 +142,8 @@ publishMods {
 		requires("architectury-api")
 		requires('ftb-library-forge')
 		optional('ftb-ranks-forge')
+		client = true
+		server = true
 	}
 
 //	curseforge("curseforgeForge") {
