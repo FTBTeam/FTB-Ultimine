@@ -77,6 +77,8 @@
 	"ftbultimine.server_settings.costs_limits.experience_per_block.tooltip": "This can be a fractional amount\nIf FTB Ranks is installed, the 'ftbultimine.experience_per_block' node takes priority, if present",
 	"ftbultimine.server_settings.costs_limits.ultimine_cooldown": "Ultimine cooldown (ticks)",
 	"ftbultimine.server_settings.costs_limits.ultimine_cooldown.tooltip": "Time in ticks required between successive uses of the Ultimine function\n20 ticks = 1 second\nIf FTB Ranks is installed, the 'ftbultimine.ultimine_cooldown' node takes priority, if present",
+	"ftbultimine.server_settings.costs_limits.limit_to_world_border": "Limit Ultimining to World Border",
+	"ftbultimine.server_settings.costs_limits.limit_to_world_border.tooltip": "If true, and the level has a world border set, ultimining will never affect blocks outside the world border",
 	"ftbultimine.server_settings.misc": "Miscellaneous",
 	"ftbultimine.server_settings.misc.merge_tags": "Merge Tags (Shapeless)",
 	"ftbultimine.server_settings.misc.merge_tags.tooltip": "For shapeless digging mode, any blocks in these tags which share a block tag with the original mined block are valid candidates for Ultimining.",

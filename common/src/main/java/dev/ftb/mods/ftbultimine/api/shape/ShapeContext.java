@@ -2,6 +2,7 @@ package dev.ftb.mods.ftbultimine.api.shape;
 
 import dev.ftb.mods.ftbultimine.api.FTBUltimineAPI;
 import dev.ftb.mods.ftbultimine.api.blockselection.BlockSelectionHandler;
+import dev.ftb.mods.ftbultimine.config.FTBUltimineServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +32,7 @@ public record ShapeContext(ServerPlayer player, BlockPos origPos, Direction face
 	/// @param pos the block position to check
 	/// @return true if the block should be included, false otherwise
 	public boolean check(BlockPos pos) {
-		if (!player.level().hasChunkAt(pos)) {
+		if (!player.level().isLoaded(pos) || FTBUltimineServerConfig.LIMIT_TO_WORLD_BORDER.get() && !player.level().getWorldBorder().isWithinBounds(pos)) {
 			return false;
 		}
 		BlockState state = getBlockState(pos);
