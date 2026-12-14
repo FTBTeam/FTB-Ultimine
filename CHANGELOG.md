@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [26.1.2.8]
 
+### Added
+* Added server config setting `limit_to_world_border`, default true
+  * If true and the level has a world border in effect, ultimining will never break blocks beyond the world border
+
 ### Fixed
 * Fixed translation key for config-choice screen
 
