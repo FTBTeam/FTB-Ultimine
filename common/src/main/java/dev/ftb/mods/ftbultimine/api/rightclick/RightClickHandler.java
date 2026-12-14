@@ -24,10 +24,10 @@ public interface RightClickHandler {
     /// @return the number of blocks actually affected by this operation (return 0 if the operation is for any reason not applicable)
     int handleRightClickBlock(ShapeContext shapeContext, InteractionHand hand, Collection<BlockPos> positions);
 
-    /// Optional preview filter for the Ultimine block outline shown to the player. Called every tick while the
-    /// Ultimine key is held. Handlers can return a filtered (or reduced) subset of `positions` to restrict the
-    /// preview to only the blocks this handler would actually act on, given the player's currently held items
-    /// and world state.
+    /// Optional preview filter for the Ultimine block outline shown to the player. May be (though not necessarily) called
+    /// every tick while the Ultimine key is held, so take care to make this method quick. Handlers can return a filtered
+    /// (or reduced) subset of `positions` to restrict the preview to only the blocks this handler would actually act on,
+    /// given the player's currently held items and world state.
     ///
     /// Implementations should return `null` if this handler does not apply (e.g. the held item isn't relevant).
     /// The first handler to return a non-null result wins; subsequent handlers are not consulted for the preview.

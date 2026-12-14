@@ -22,7 +22,6 @@ public enum FarmlandConversion implements RightClickHandler {
     public int handleRightClickBlock(ShapeContext shapeContext, InteractionHand hand, Collection<BlockPos> positions) {
         ServerPlayer player = shapeContext.player();
 
-        //noinspection ConstantValue
         if (!FTBUltimineServerConfig.RIGHT_CLICK_HOE.get() || !Platform.get().misc().canTillSoil(player.getItemInHand(hand))) {
             return 0;
         }
