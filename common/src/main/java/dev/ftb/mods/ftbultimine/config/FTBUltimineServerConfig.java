@@ -74,6 +74,8 @@ public interface FTBUltimineServerConfig {
 			.comment("Cooldown in ticks between successive uses of the ultimine feature",
 					"If FTB Ranks is installed, the 'ftbultimine.ultimine_cooldown' ranks node can override this",
 					"This value can also be modified with the 'ftbultimine:cooldown_modifier' entity attribute");
+	BooleanValue LIMIT_TO_WORLD_BORDER = COSTS_LIMITS.addBoolean("limit_to_world_border", true)
+			.comment("If true, ultimining operations will never mine outside the world border, if one is set");
 
 	SNBTConfig MISC = CONFIG.addGroup("misc");
 	BlockTagsConfig MERGE_TAGS_SHAPELESS = new BlockTagsConfig(MISC, "merge_tags",
