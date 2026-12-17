@@ -56,6 +56,9 @@ public class FTBUltimineClient {
 	private static FTBUltimineClient instance;
 
 	private boolean pressed;
+	private boolean keyWasDown;
+	private boolean toggledOn;
+	private long lastKeyPressTime = 0;
 	private boolean canUltimine;
 	private CanUltimineResult canUltimineStatus;
 	private List<BlockPos> shapeBlocks = Collections.emptyList();
@@ -318,7 +321,28 @@ public class FTBUltimineClient {
 
 		boolean p = pressed;
 
-		if ((pressed = keyBindUltimine.isDown()) != p) {
+		boolean keyDown = keyBindUltimine.isDown();
+		if (keyDown && !keyWasDown) {
+			long now = System.currentTimeMillis();
+			int window = FTBUltimineClientConfig.DOUBLE_TAP_WINDOW_MS.get();
+			if (window <= 0) {
+				toggledOn = false;
+				lastKeyPressTime = 0;
+			} else if (toggledOn) {
+				// any press while toggled on switches ultimine off again
+				toggledOn = false;
+				lastKeyPressTime = 0;
+			} else if (now - lastKeyPressTime <= window) {
+				// double-tap: latch ultimine on until the key is pressed again
+				toggledOn = true;
+				lastKeyPressTime = 0;
+			} else {
+				lastKeyPressTime = now;
+			}
+		}
+		keyWasDown = keyDown;
+
+		if ((pressed = keyDown || toggledOn) != p) {
 			NetworkManager.sendToServer(new KeyPressedPacket(pressed));
 
 			if (pressed && !hasScrolledYet && mc.player != null) {
