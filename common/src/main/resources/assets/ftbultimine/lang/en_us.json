@@ -36,6 +36,8 @@
 	"ftbultimine.client_settings.general.require_ultimine_key_for_cycling.tooltip": "If true, the Ultimine key (` by default) must be held to cycle shapes via the keyboard (up/down cursor keys by default).\nIf false, shapes can be cycled at any time.",
 	"ftbultimine.client_settings.general.shape_feedback_hotbar_message": "Hotbar Message on Shape Change",
 	"ftbultimine.client_settings.general.shape_feedback_hotbar_message.tooltip": "If true, show a feedback message with the new shape on the hotbar when the Ultimining shape is changed",
+	"ftbultimine.client_settings.general.double_tap_window_ms": "Double-Tap Latch Window (ms)",
+	"ftbultimine.client_settings.general.double_tap_window_ms.tooltip": "Maximum time in milliseconds between two taps of the Ultimine key to latch Ultimine on; press the key again to turn it off.\nSet to 0 to disable double-tap latching.",
 	"ftbultimine.client_settings.rendering": "Rendering",
 	"ftbultimine.client_settings.rendering.render_outline": "Max. Blocks to Render Outline for",
 	"ftbultimine.client_settings.rendering.preview_line_alpha": "Render Outline Alpha",
