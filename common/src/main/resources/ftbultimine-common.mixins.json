@@ -6,6 +6,7 @@
     "BlockMixin"
   ],
   "client": [
+    "ShapeKeyHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

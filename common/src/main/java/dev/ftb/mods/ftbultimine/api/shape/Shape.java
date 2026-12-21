@@ -31,9 +31,17 @@ public interface Shape {
 		return false;
 	}
 
+	/**
+	 * {@return the translation key for this shape's name; this is also used as the name of its selection keybind}
+	 */
+	@ApiStatus.NonExtendable
+	default String getTranslationKey() {
+		return "ftbultimine.shape." + getName().toLanguageKey();
+	}
+
 	@ApiStatus.NonExtendable
 	default MutableComponent getDisplayName() {
-		return Component.translatable("ftbultimine.shape." + getName().toLanguageKey());
+		return Component.translatable(getTranslationKey());
 	}
 
 	@ApiStatus.NonExtendable

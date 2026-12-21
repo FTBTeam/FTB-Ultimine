@@ -85,6 +85,8 @@ public class FTBUltimine {
 	public static final TagKey<Block> FLATTENABLE_TAG = TagKey.create(Registries.BLOCK, FTBUltimineAPI.id("shovel_flattenable"));
 	public static final TagKey<Block> SINGLE_CROP_HARVESTING_BLACKLIST = TagKey.create(Registries.BLOCK, FTBUltimineAPI.id("single_crop_harvesting_blacklist"));
 
+	private static boolean shapesRegistered = false;
+
 	private static Predicate<Player> permissionOverride = player -> true;
 
 	public static void setPermissionOverride(Predicate<Player> p) {
@@ -127,7 +129,18 @@ public class FTBUltimine {
 
 	private void commonSetup() {
 		RegisterRestrictionHandlerEvent.REGISTER.invoker().register(RestrictionHandlerRegistry.INSTANCE);
-		RegisterShapeEvent.REGISTER.invoker().register(ShapeRegistry.INSTANCE);
+		registerShapes();
+	}
+
+	/**
+	 * Fire the shape registration event, once only. On a client this is called early, when key mappings are being
+	 * registered, since the per-shape hotkeys need the full shape list by then; the later common setup call is a no-op.
+	 */
+	public static synchronized void registerShapes() {
+		if (!shapesRegistered) {
+			shapesRegistered = true;
+			RegisterShapeEvent.REGISTER.invoker().register(ShapeRegistry.INSTANCE);
+		}
 	}
 
 	private void registerBuiltinShapes(RegisterShapeEvent.Registry shapeRegistry) {
@@ -180,6 +193,15 @@ public class FTBUltimine {
 		data.clearCache();
 
 		if (!data.isPressed()) {
+			NetworkManager.sendToPlayer(player, SendShapePacket.adjustShapeOnly(data.getCurrentShapeIndex()));
+		}
+	}
+
+	public void shapeSelected(ServerPlayer player, int shapeIndex) {
+		if (shapeIndex >= 0 && shapeIndex < ShapeRegistry.INSTANCE.shapeCount()) {
+			FTBUltiminePlayerData data = getOrCreatePlayerData(player);
+			data.setShapeIndex(shapeIndex);
+			data.clearCache();
 			NetworkManager.sendToPlayer(player, SendShapePacket.adjustShapeOnly(data.getCurrentShapeIndex()));
 		}
 	}

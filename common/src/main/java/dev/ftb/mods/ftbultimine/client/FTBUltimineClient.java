@@ -21,6 +21,8 @@ import dev.ftb.mods.ftbultimine.config.FTBUltimineClientConfig;
 import dev.ftb.mods.ftbultimine.event.LevelRenderLastEvent;
 import dev.ftb.mods.ftbultimine.net.KeyPressedPacket;
 import dev.ftb.mods.ftbultimine.net.ModeChangedPacket;
+import dev.ftb.mods.ftbultimine.net.SelectShapePacket;
+import dev.ftb.mods.ftbultimine.api.shape.Shape;
 import dev.ftb.mods.ftbultimine.shape.ShapeRegistry;
 import dev.ftb.mods.ftbultimine.utils.ShapeMerger;
 import net.minecraft.ChatFormatting;
@@ -45,6 +47,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
 
@@ -52,6 +55,11 @@ public class FTBUltimineClient {
 	public static KeyMapping keyBindUltimine;
 	public static KeyMapping keyBindNextMode;
 	public static KeyMapping keyBindPrevMode;
+
+	public static final String SHAPE_KEY_CATEGORY = "key.categories.ftbultimine.shapes";
+
+	// per-shape hotkeys, indexed by shape index; populated by createShapeKeyMappings()
+	private final List<KeyMapping> shapeKeyMappings = new ArrayList<>();
 
 	private static FTBUltimineClient instance;
 
@@ -89,6 +97,25 @@ public class FTBUltimineClient {
 		ClientRawInputEvent.KEY_PRESSED.register(this::onKeyPress);
 	}
 
+	/**
+	 * Fire the shape registration event (if it hasn't been already), then create one unbound hotkey for each
+	 * registered shape. This must be called exactly once, at the platform's key mapping registration phase, which is
+	 * the last point at which key mappings can be added. All shapes (including those from other mods) must be
+	 * registered via the event, so they are all known by the time the keys are created.
+	 *
+	 * @return the key mappings to be registered by the platform-specific code; these use {@link #SHAPE_KEY_CATEGORY}
+	 */
+	public List<KeyMapping> createShapeKeyMappings() {
+		FTBUltimine.registerShapes();
+
+		shapeKeyMappings.clear();
+		for (int i = 0; i < ShapeRegistry.INSTANCE.shapeCount(); i++) {
+			Shape shape = ShapeRegistry.INSTANCE.getShape(i);
+			shapeKeyMappings.add(new KeyMapping(shape.getTranslationKey(), InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), SHAPE_KEY_CATEGORY));
+		}
+		return List.copyOf(shapeKeyMappings);
+	}
+
 	public static FTBUltimineClient getInstance() {
 		return instance;
 	}
@@ -106,7 +133,8 @@ public class FTBUltimineClient {
 			cachedEdges = null;
 			updateEdges();
 		}
-		if (!pressed && FTBUltimineClientConfig.SHAPE_FEEDBACK_MESSAGE.get()) {
+		// blocks == null means this is a pure mode change (hotkey, cycling or scrolling): always give feedback
+		if ((blocks == null || !pressed) && FTBUltimineClientConfig.SHAPE_FEEDBACK_MESSAGE.get()) {
 			Minecraft.getInstance().player.displayClientMessage(
 					Component.translatable("key.ftbultimine").append(" : ").append(ShapeRegistry.INSTANCE.getShape(shapeIdx).getDisplayName()),
 					true);
@@ -174,6 +202,19 @@ public class FTBUltimineClient {
 			return EventResult.pass();
 		}
 
+		if (action == GLFW.GLFW_PRESS && !pressed && !FTBUltimineClientConfig.REQUIRE_ULTIMINE_KEY_FOR_CYCLING.get()) {
+			// Ultimine not active, but shape hotkeys allowed anyway (if active, onShapeKeyPress() handles it)
+			int idx = findShapeKey(keyCode, scanCode, modifiers);
+			if (idx >= 0) {
+				if (idx != shapeIdx) {
+					NetworkManager.sendToServer(new SelectShapePacket(idx));
+					lastToggle = System.currentTimeMillis();
+					hasScrolledYet = true;
+				}
+				return EventResult.pass();
+			}
+		}
+
 		boolean nextMode;
 		if (ClientPlatformUtil.doesKeybindMatch(keyBindPrevMode, keyCode, scanCode, modifiers)) {
 			nextMode = false;
@@ -190,6 +231,37 @@ public class FTBUltimineClient {
         }
         return EventResult.pass();
     }
+
+	/**
+	 * Called at the very start of vanilla key handling. While Ultimine is active (key held or toggled on), a press of
+	 * a shape hotkey selects that shape and is swallowed, so other keybinds on the same key don't also trigger.
+	 *
+	 * @return true if the key event was consumed
+	 */
+	public boolean onShapeKeyPress(int keyCode, int scanCode, int action, int modifiers) {
+		if (!pressed || Minecraft.getInstance().screen != null) {
+			return false;
+		}
+		int idx = findShapeKey(keyCode, scanCode, modifiers);
+		if (idx < 0) {
+			return false;
+		}
+		if (action == GLFW.GLFW_PRESS && idx != shapeIdx) {
+			NetworkManager.sendToServer(new SelectShapePacket(idx));
+			lastToggle = System.currentTimeMillis();
+			hasScrolledYet = true;
+		}
+		return true;
+	}
+
+	private int findShapeKey(int keyCode, int scanCode, int modifiers) {
+		for (int i = 0; i < shapeKeyMappings.size(); i++) {
+			if (ClientPlatformUtil.doesKeybindMatch(shapeKeyMappings.get(i), keyCode, scanCode, modifiers)) {
+				return i;
+			}
+		}
+		return -1;
+	}
 
 	private boolean isMenuSneaking() {
 		if (!FTBUltimineClientConfig.REQUIRE_SNEAK_FOR_MENU.get()) return true;
