@@ -7,18 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2101.1.17]
 
 ### Added
+* All shapes now have an associated keybinding, added in the "FTB Ultimine Shapes" category
+  * Default keybindings are unbound
+  * If a key is bound to a shape, pressing it while ultimining is active switches to that shape
+  * The keypress is swallowed, so e.g. binding "S" to Shapeless would prevent backwards movement while ultimining is active
+* Quickly double-tapping the ultimine key now keeps ultimining switched on, until the ultimine key is pressed again (single or double)
+  * Double-tap window is 300ms by default; can be adjusted in client config ("Double-tap Latch Window")
+  * Set the window to 0 to disable double-tapping
 * Added server config setting `limit_to_world_border`, default true
   * If true and the level has a world border in effect, ultimining will never break blocks beyond the world border
-* Quickly double-tapping the ultimine key now latches ultimining on, until the ultimine key is pressed again (single or double)
-  * Double-tap window is 300ms by default; can be adjusted in client config
-  * Set the window to 0 to disable double-tapping
 
 ## [2101.1.16]
 
 ### Fixed
 * The `prevent_tool_break` server config setting is now honoured for farmland tilling, axe stripping & shovel flattening
 * Merging of items during drops collection is now more efficient
-* More careful of loaded-chunk detection (looking for candidate breaks can no longer cause chunkloading)
+* More careful checking of loaded-chunk detection (looking for candidate breaks can no longer cause chunkloading)
 * Block hardness comparisons are no longer done during shapeless block breaking operations
   * This means that e.g. you can ultimine iron ore and have adjacent deepslate iron ore also break
   * But you can't use e.g. a 3x3 mode to break stone and have adjacent obsidian break
