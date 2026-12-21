@@ -12,10 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * If a key is bound to a shape, pressing it while ultimining is active switches to that shape
   * The keypress is swallowed, so e.g. binding "S" to Shapeless would prevent backwards movement while ultimining is active
 * Quickly double-tapping the ultimine key now keeps ultimining switched on, until the ultimine key is pressed again (single or double)
-  * Double-tap window is 300ms by default; can be adjusted in client config ("Double-tap Latch Window")
+  * Double-tap window is 300ms by default; can be adjusted in client config setting `double_tap_window_ms`
   * Set the window to 0 to disable double-tapping
 * Added server config setting `limit_to_world_border`, default true
   * If true and the level has a world border in effect, ultimining will never break blocks beyond the world border
+* Ultimine support for crop planting (thanks @ArcadeZed)
+  * If holding a plantable item over tilled farmland, ultimine allows planting multiple crops at a time
+  * See new `right_click_planting` server config setting (default true) 
 
 ### Changed
 * Removed Framed Blocks integration
