@@ -85,6 +85,10 @@ public class FTBUltiminePlayerData {
 		return shapeIndex;
 	}
 
+	public void setShapeIndex(int shapeIndex) {
+		this.shapeIndex = shapeIndex;
+	}
+
 	public void cycleShape(boolean next) {
 		int nShapes = ShapeRegistry.getInstance(false).shapeCount();
 		if (next) {

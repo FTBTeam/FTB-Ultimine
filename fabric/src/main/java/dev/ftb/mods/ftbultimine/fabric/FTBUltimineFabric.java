@@ -31,7 +31,7 @@ public class FTBUltimineFabric implements ModInitializer {
 		ServerPlayerEvents.JOIN.register(ultimine::playerJoined);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             ultimine.serverStarting(server);
-            FTBUltimine.commonSetup(false);
+            FTBUltimine.postRegistrationEvents(false);
         });
 		ServerLifecycleEvents.SERVER_STOPPING.register(ultimine::serverStopping);
 		ServerTickEvents.END_SERVER_TICK.register(ultimine::serverTick);

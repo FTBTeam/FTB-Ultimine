@@ -8,7 +8,8 @@
     "ServerPlayerAccess"
   ],
   "client": [
-    "RenderTypeAccess"
+    "RenderTypeAccess",
+    "ShapeKeyHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

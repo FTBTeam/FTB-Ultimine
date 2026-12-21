@@ -16,6 +16,7 @@ import dev.ftb.mods.ftbultimine.api.shape.RegisterShapeEvent;
 import dev.ftb.mods.ftbultimine.api.shape.Shape;
 import dev.ftb.mods.ftbultimine.api.shape.ShapeContext;
 import dev.ftb.mods.ftbultimine.api.util.CanUltimineResult;
+import dev.ftb.mods.ftbultimine.client.FTBUltimineClient;
 import dev.ftb.mods.ftbultimine.config.FTBUltimineClientConfig;
 import dev.ftb.mods.ftbultimine.config.FTBUltimineServerConfig;
 import dev.ftb.mods.ftbultimine.crops.CropLikeRegistry;
@@ -88,7 +89,12 @@ public class FTBUltimine {
 		return Objects.requireNonNull(instance);
 	}
 
-	public static void commonSetup(boolean clientSide) {
+	/// Fire the events which let this mod and others register shapes and restriction handlers. Must be called exactly
+	/// once per side: on the server when the server is starting, and on the client when key mappings are registered
+	/// (see [FTBUltimineClient#createShapeKeyMappings()]), since shape hotkeys need the full shape list by then.
+	///
+	/// @param clientSide true to populate the client-side registries, false for the server-side ones
+	public static void postRegistrationEvents(boolean clientSide) {
 		NativeEventPosting.get().postEvent(new RegisterRestrictionHandlerEvent.Data(RestrictionHandlerRegistry.getInstance(clientSide)::register));
 		NativeEventPosting.get().postEvent(new RegisterShapeEvent.Data(ShapeRegistry.getInstance(clientSide)::register));
 	}
@@ -161,6 +167,15 @@ public class FTBUltimine {
 		data.cycleShape(next);
 		data.clearCache();
 		Server2PlayNetworking.send(player, SendShapePacket.adjustShapeOnly(data.getCurrentShapeIndex()));
+	}
+
+	public void shapeSelected(ServerPlayer player, int shapeIndex) {
+		FTBUltiminePlayerData data = getOrCreatePlayerData(player);
+		if (shapeIndex >= 0 && shapeIndex < ShapeRegistry.getInstance(false).shapeCount()) {
+			data.setShapeIndex(shapeIndex);
+			data.clearCache();
+			Server2PlayNetworking.send(player, SendShapePacket.adjustShapeOnly(data.getCurrentShapeIndex()));
+		}
 	}
 
 	/// Validates if a tool is correct to use. If the strict tag is on an item it applies to the main and offhand slots.
