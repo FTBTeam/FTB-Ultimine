@@ -25,9 +25,22 @@ public interface Shape {
 		return false;
 	}
 
+	/// The name of the keybind used to select this shape. Keybinds are in the `ftbultimine:shapes` category.
+	@ApiStatus.NonExtendable
+	default String getKeybindName() {
+		return "select_shape." + getName().toLanguageKey();
+	}
+
+	/// The translation key for this shape's name. This is shared with the shape's selection keybind, so there is only
+	/// one translation to provide per shape: `key.ftbultimine.shapes.select_shape.<namespace>.<path>`
+	@ApiStatus.NonExtendable
+	default String getTranslationKey() {
+		return "key.ftbultimine.shapes." + getKeybindName();
+	}
+
 	@ApiStatus.NonExtendable
 	default MutableComponent getDisplayName() {
-		return Component.translatable("ftbultimine.shape." + getName().toLanguageKey());
+		return Component.translatable(getTranslationKey());
 	}
 
 	@ApiStatus.NonExtendable

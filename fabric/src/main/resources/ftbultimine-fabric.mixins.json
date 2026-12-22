@@ -7,7 +7,6 @@
     "PersistentEntitySectionManagerMixin"
   ],
   "client": [
-    "KeyboardHandlerMixin",
     "MouseHandlerMixin"
   ],
   "injectors": {

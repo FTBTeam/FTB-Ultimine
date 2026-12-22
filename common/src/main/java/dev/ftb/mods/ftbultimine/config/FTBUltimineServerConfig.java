@@ -38,6 +38,8 @@ public interface FTBUltimineServerConfig {
 			.comment("Right-click with a shovel with the Ultimine key held to flatten multiple grass/dirt blocks into dirt paths");
 	BooleanValue RIGHT_CLICK_HOE = FEATURES.addBoolean("right_click_hoe", true)
 			.comment("Right-click with a hoe with the Ultimine key held to till multiple grass/dirt blocks into farmland");
+	BooleanValue RIGHT_CLICK_PLANTING = FEATURES.addBoolean("right_click_planting", true)
+			.comment("Right-click with seeds (wheat, carrots, potatoes, etc.) on farmland with the Ultimine key held to plant on multiple farmland blocks at once");
 	BooleanValue RIGHT_CLICK_HARVESTING = FEATURES.addBoolean("right_click_harvesting", true)
 			.comment("Right-click crops with the Ultimine key held to harvest multiple crop blocks");
 	BooleanValue RIGHT_CLICK_CRYSTALS = FEATURES.addBoolean("right_click_crystals", true)
@@ -67,6 +69,8 @@ public interface FTBUltimineServerConfig {
 			.comment("Cooldown in ticks between successive uses of the ultimine feature",
 					"If FTB Ranks is installed, the 'ftbultimine.ultimine_cooldown' ranks node can override this",
 					"This value can also be modified with the 'ftbultimine:cooldown_modifier' entity attribute");
+	BooleanValue LIMIT_TO_WORLD_BORDER = COSTS_LIMITS.addBoolean("limit_to_world_border", true)
+			.comment("If true, ultimining operations will never mine outside the world border, if one is set");
 
 	Config MISC = CONFIG.addGroup("misc");
 	BlockTagsConfig MERGE_TAGS_SHAPELESS = new BlockTagsConfig(MISC, "merge_tags",

@@ -79,7 +79,7 @@ public class FTBUltimineNeoForge {
 	private void onServerStarting(ServerStartingEvent event) {
 		ultimine.serverStarting(event.getServer());
 
-		FTBUltimine.commonSetup(false);
+		FTBUltimine.postRegistrationEvents(false);
 	}
 
 	private void addPlayerAttributes(EntityAttributeModificationEvent event) {

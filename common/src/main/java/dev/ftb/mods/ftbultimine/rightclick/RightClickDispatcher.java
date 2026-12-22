@@ -1,7 +1,6 @@
 package dev.ftb.mods.ftbultimine.rightclick;
 
 import dev.ftb.mods.ftbultimine.FTBUltiminePlayerData;
-import dev.ftb.mods.ftbultimine.api.rightclick.RegisterRightClickHandlerEvent;
 import dev.ftb.mods.ftbultimine.api.rightclick.RightClickHandler;
 import dev.ftb.mods.ftbultimine.api.shape.ShapeContext;
 import net.minecraft.world.InteractionHand;
@@ -30,6 +29,10 @@ public enum RightClickDispatcher {
 
     public void registerHandler(RightClickHandler handler) {
         handlers.add(handler);
+    }
+
+    public List<RightClickHandler> getHandlers() {
+        return handlers;
     }
 
     public void clear() {

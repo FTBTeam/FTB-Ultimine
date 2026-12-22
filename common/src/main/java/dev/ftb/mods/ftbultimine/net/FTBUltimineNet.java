@@ -9,5 +9,6 @@ public class FTBUltimineNet {
 
 		NetworkHelper.registerC2S(KeyPressedPacket.TYPE, KeyPressedPacket.STREAM_CODEC, KeyPressedPacket::handle);
 		NetworkHelper.registerC2S(ModeChangedPacket.TYPE, ModeChangedPacket.STREAM_CODEC, ModeChangedPacket::handle);
+		NetworkHelper.registerC2S(SelectShapePacket.TYPE, SelectShapePacket.STREAM_CODEC, SelectShapePacket::handle);
 	}
 }

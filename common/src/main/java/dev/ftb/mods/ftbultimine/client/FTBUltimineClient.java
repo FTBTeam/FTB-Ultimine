@@ -18,6 +18,8 @@ import dev.ftb.mods.ftbultimine.api.util.CanUltimineResult;
 import dev.ftb.mods.ftbultimine.config.FTBUltimineClientConfig;
 import dev.ftb.mods.ftbultimine.net.KeyPressedPacket;
 import dev.ftb.mods.ftbultimine.net.ModeChangedPacket;
+import dev.ftb.mods.ftbultimine.net.SelectShapePacket;
+import dev.ftb.mods.ftbultimine.api.shape.Shape;
 import dev.ftb.mods.ftbultimine.shape.ShapeRegistry;
 import dev.ftb.mods.ftbultimine.utils.ShapeMerger;
 import net.minecraft.ChatFormatting;
@@ -26,6 +28,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -49,16 +53,23 @@ import java.util.*;
 public class FTBUltimineClient {
 	public static final Identifier GUI_OVERLAY_ID = FTBUltimineAPI.id("overlay");
 	private static final KeyMapping.Category KEY_CATEGORY = new KeyMapping.Category(FTBUltimineAPI.id("default"));
+	public static final KeyMapping.Category SHAPE_KEY_CATEGORY = new KeyMapping.Category(FTBUltimineAPI.id("shapes"));
 
 	public static final KeyMapping keyBindUltimine = InputHelper.createSimpleKeyMapping("ftbultimine", KEY_CATEGORY, InputConstants.KEY_GRAVE);
 	public static final KeyMapping keyBindNextMode = InputHelper.createSimpleKeyMapping("change_shape.next", KEY_CATEGORY, InputConstants.KEY_UP);
 	public static final KeyMapping keyBindPrevMode = InputHelper.createSimpleKeyMapping("change_shape.prev", KEY_CATEGORY, InputConstants.KEY_DOWN);
+
+	// per-shape hotkeys, indexed by shape index; populated by createShapeKeyMappings()
+	private final List<KeyMapping> shapeKeyMappings = new ArrayList<>();
 
 	@Nullable
 	private static FTBUltimineClient instance;
 
 	private float panelAlphaMult = 0f;
 	private boolean ultimineKeyPressed;
+	private boolean keyWasDown;
+	private boolean toggledOn;
+	private long lastKeyPressTime = 0;
 	private boolean canUltimine;
 	private CanUltimineResult canUltimineStatus = CanUltimineResult.ALLOWED;
 	private List<BlockPos> shapeBlocks = Collections.emptyList();
@@ -84,6 +95,24 @@ public class FTBUltimineClient {
 		);
 	}
 
+	/// Fire the (client-side) shape registration event, then create one unbound hotkey for each registered shape.
+	/// This must be called exactly once, at the platform's key mapping registration phase, which is the last point
+	/// at which key mappings can be added. It is the only place the client-side shape event is posted, so that
+	/// all shapes (including those from other mods) are known by the time the keys are created.
+	///
+	/// @return the key mappings to be registered by the platform-specific code; these use [#SHAPE_KEY_CATEGORY]
+	public List<KeyMapping> createShapeKeyMappings() {
+		FTBUltimine.postRegistrationEvents(true);
+
+		shapeKeyMappings.clear();
+		ShapeRegistry registry = ShapeRegistry.getInstance(true);
+		for (int i = 0; i < registry.shapeCount(); i++) {
+			Shape shape = registry.getShape(i);
+			shapeKeyMappings.add(InputHelper.createSimpleKeyMapping(shape.getKeybindName(), SHAPE_KEY_CATEGORY));
+		}
+		return List.copyOf(shapeKeyMappings);
+	}
+
 	public static FTBUltimineClient getInstance() {
 		return Objects.requireNonNull(instance);
 	}
@@ -97,7 +126,8 @@ public class FTBUltimineClient {
 			cachedEdges = null;
 			updateEdges();
 		}
-		if (!ultimineKeyPressed && FTBUltimineClientConfig.SHAPE_FEEDBACK_MESSAGE.get()) {
+		// blocks == null means this is a pure mode change (hotkey, cycling or scrolling): always give feedback
+		if ((blocks == null || !ultimineKeyPressed) && FTBUltimineClientConfig.SHAPE_FEEDBACK_MESSAGE.get()) {
 			Component shapeName = ShapeRegistry.getInstance(true).getShape(shapeIdx).getDisplayName();
 			ClientUtils.getClientPlayer().sendOverlayMessage(
 					Component.translatable("key.category.ftbultimine.default").append(" : ").append(shapeName));
@@ -171,9 +201,47 @@ public class FTBUltimineClient {
 				cycleCurrentShape(false);
 			} else if (keyBindNextMode.isDown()) {
 				cycleCurrentShape(true);
+			} else {
+				selectShapeByKey();
 			}
 		}
 		return false;
+	}
+
+	/// Called at the very start of vanilla key handling. While Ultimine is active (key held or toggled on), a press of
+	/// a shape hotkey selects that shape and is swallowed, so other keybinds on the same key don't also trigger.
+	///
+	/// @return true if the key event was consumed
+	public boolean onShapeKeyPress(int action, KeyEvent event) {
+		if (!ultimineKeyPressed || Minecraft.getInstance().screen != null) {
+			return false;
+		}
+		for (int i = 0; i < shapeKeyMappings.size(); i++) {
+			if (PlatformClient.get().input().matches(shapeKeyMappings.get(i), event)) {
+				if (action == GLFW.GLFW_PRESS && i != shapeIdx) {
+					Play2ServerNetworking.send(new SelectShapePacket(i));
+					lastToggle = System.currentTimeMillis();
+					hasScrolledYet = true;
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void selectShapeByKey() {
+		if (ultimineKeyPressed || !FTBUltimineClientConfig.REQUIRE_ULTIMINE_KEY_FOR_CYCLING.get()) {
+			for (int i = 0; i < shapeKeyMappings.size(); i++) {
+				if (shapeKeyMappings.get(i).isDown()) {
+					if (i != shapeIdx) {
+						Play2ServerNetworking.send(new SelectShapePacket(i));
+					}
+					lastToggle = System.currentTimeMillis();
+					hasScrolledYet = true;
+					return;
+				}
+			}
+		}
 	}
 
 	private void cycleCurrentShape(boolean nextMode) {
@@ -321,7 +389,28 @@ public class FTBUltimineClient {
 
 		boolean p = ultimineKeyPressed;
 
-		if ((ultimineKeyPressed = keyBindUltimine.isDown()) != p) {
+		boolean keyDown = keyBindUltimine.isDown();
+		if (keyDown && !keyWasDown) {
+			long now = System.currentTimeMillis();
+			int window = FTBUltimineClientConfig.DOUBLE_TAP_WINDOW_MS.get();
+			if (window <= 0) {
+				toggledOn = false;
+				lastKeyPressTime = 0;
+			} else if (toggledOn) {
+				// any press while toggled on switches ultimine off again
+				toggledOn = false;
+				lastKeyPressTime = 0;
+			} else if (now - lastKeyPressTime <= window) {
+				// double-tap: latch ultimine on until the key is pressed again
+				toggledOn = true;
+				lastKeyPressTime = 0;
+			} else {
+				lastKeyPressTime = now;
+			}
+		}
+		keyWasDown = keyDown;
+
+		if ((ultimineKeyPressed = keyDown || toggledOn) != p) {
 			Play2ServerNetworking.send(new KeyPressedPacket(ultimineKeyPressed));
 
 			if (ultimineKeyPressed && !hasScrolledYet && mc.player != null) {

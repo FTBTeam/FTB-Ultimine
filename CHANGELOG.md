@@ -4,13 +4,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [26.1.2.8]
+
+### Added
+* All shapes now have an associated keybinding, added in the "FTB Ultimine Shapes" category
+  * Default keybindings are unbound
+  * If a key is bound to a shape, pressing it while ultimining is active switches to that shape
+  * The keypress is swallowed, so e.g. binding "S" to Shapeless would prevent backwards movement while ultimining is active
+* Quickly double-tapping the ultimine key now keeps ultimining switched on, until the ultimine key is pressed again (single or double)
+  * Double-tap window is 300ms by default; can be adjusted in client config setting `double_tap_window_ms`
+  * Set the window to 0 to disable double-tapping
+* Added server config setting `limit_to_world_border`, default true
+  * If true and the level has a world border in effect, ultimining will never break blocks beyond the world border
+* Ultimine support for crop planting (thanks @ArcadeZed)
+  * If holding a plantable item over tilled farmland, ultimine allows planting multiple crops at a time
+  * See new `right_click_planting` server config setting (default true) 
+
+### Changed
+* Removed Framed Blocks integration
+  * This is now natively supported in Framed Blocks 11.4.1 and later
+
+### Fixed
+* Fixed translation key for config-choice screen
+
 ## [26.1.2.7]
 
 ### Added
 * Added integration for the Framed Blocks mod
   * Right-clicking blocks/hammer/wrench on a framed block while holding the Ultimine key applies the operation to all matching blocks
 
-### Fixes
+### Fixed
 * The `prevent_tool_break` server config setting is now honoured for farmland tilling, axe stripping & shovel flattening
 * Merging of items during drops collection is now more efficient
 * More careful of loaded-chunk detection (looking for candidate breaks can no longer cause chunkloading)

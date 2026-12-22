@@ -1,10 +1,12 @@
 package dev.ftb.mods.ftbultimine;
 
 import dev.ftb.mods.ftblibrary.platform.network.Server2PlayNetworking;
+import dev.ftb.mods.ftbultimine.api.rightclick.RightClickHandler;
 import dev.ftb.mods.ftbultimine.api.shape.Shape;
 import dev.ftb.mods.ftbultimine.api.shape.ShapeContext;
 import dev.ftb.mods.ftbultimine.config.FTBUltimineServerConfig;
 import dev.ftb.mods.ftbultimine.net.SendShapePacket;
+import dev.ftb.mods.ftbultimine.rightclick.RightClickDispatcher;
 import dev.ftb.mods.ftbultimine.shape.BlockMatchers;
 import dev.ftb.mods.ftbultimine.shape.ShapeRegistry;
 import dev.ftb.mods.ftbultimine.utils.XPUtils;
@@ -83,6 +85,10 @@ public class FTBUltiminePlayerData {
 		return shapeIndex;
 	}
 
+	public void setShapeIndex(int shapeIndex) {
+		this.shapeIndex = shapeIndex;
+	}
+
 	public void cycleShape(boolean next) {
 		int nShapes = ShapeRegistry.getInstance(false).shapeCount();
 		if (next) {
@@ -151,6 +157,13 @@ public class FTBUltiminePlayerData {
 				int max = (int) (XPUtils.getPlayerXP(player) / FTBUltimineServerConfig.getExperiencePerBlock(player));
 				if (max < cachedBlocks.size()) {
 					cachedBlocks = cachedBlocks.subList(0, max);
+				}
+			}
+			for (RightClickHandler handler : RightClickDispatcher.INSTANCE.getHandlers()) {
+				List<BlockPos> filtered = handler.filterPreview(player, cachedBlocks);
+				if (filtered != null) {
+					cachedBlocks = filtered;
+					break;
 				}
 			}
 		}
