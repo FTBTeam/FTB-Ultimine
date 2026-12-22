@@ -21,6 +21,9 @@ public interface FTBUltimineClientConfig {
 			.comment("Does the player need to be holding the Ultimine key to cycle through shapes with the keyboard?");
 	BooleanValue SHAPE_FEEDBACK_MESSAGE = GENERAL.addBoolean("shape_feedback_hotbar_message", false)
 			.comment("When true, display the newly-selected shape as a hotbar message after an Ultimine shape change");
+	IntValue DOUBLE_TAP_WINDOW_MS = GENERAL.addInt("double_tap_window_ms", 300, 0, 2000)
+			.comment("Maximum time in milliseconds between two taps of the Ultimine key to latch Ultimine on",
+					"(press the key again to turn it off). Set to 0 to disable double-tap latching.");
 
 	SNBTConfig RENDERING = CONFIG.addGroup("rendering");
 	IntValue RENDER_OUTLINE = RENDERING.addInt("render_outline", 256)
